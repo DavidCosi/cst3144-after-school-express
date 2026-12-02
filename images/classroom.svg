@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="title desc">
+  <title id="title">After-school classroom</title>
+  <desc id="desc">A bright classroom with books, a plant, and a desk.</desc>
+  <rect width="640" height="400" rx="32" fill="#e8f2ec"/>
+  <circle cx="505" cy="92" r="46" fill="#f3ca85"/>
+  <path d="M0 284h640v116H0z" fill="#d6e8de"/>
+  <path d="M72 72h252v154H72z" fill="#fffaf0"/>
+  <path d="M92 92h212v114H92z" fill="#b7d8d3"/>
+  <path d="M198 92v114M92 149h212" stroke="#fffaf0" stroke-width="10"/>
+  <path d="M140 300h335l34 38H106z" fill="#a97256"/>
+  <path d="M160 338v42m290-42v42" stroke="#795743" stroke-width="16" stroke-linecap="round"/>
+  <path d="M245 264h48v36h-48z" fill="#e7a68d"/>
+  <path d="M235 264h68l-10-64h-48z" fill="#f7d6bb"/>
+  <path d="M374 276c-23-42-13-78 12-102 5 37 10 57 28 73 4-39 27-67 58-82-6 47-1 82-35 111z" fill="#6d9d76"/>
+  <path d="M422 290v-80" stroke="#6f7950" stroke-width="8"/>
+  <path d="M390 284h65l-8 40h-49z" fill="#d98f75"/>
+  <path d="M126 238h132" stroke="#f6efe1" stroke-width="12" stroke-linecap="round"/>
+</svg>

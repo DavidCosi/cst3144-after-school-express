@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "CST3144 After-School API",
+    "description": "Requests for the lesson, order, update, search, and enrolment routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "lessonId", "value": "PASTE_A_LESSON_OBJECT_ID_HERE" },
+    { "key": "orderId", "value": "PASTE_THE_RETURNED_ORDER_ID_HERE" }
+  ],
+  "item": [
+    {
+      "name": "GET all lessons",
+      "request": { "method": "GET", "url": "{{baseUrl}}/lessons" }
+    },
+    {
+      "name": "GET search lessons",
+      "request": { "method": "GET", "url": "{{baseUrl}}/search?q=Learning%20Lab" }
+    },
+    {
+      "name": "POST order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ava\",\n  \"phone\": \"00000000000\",\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"spaces\": 1\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "PUT update lesson details",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"location\": \"Room 2\",\n  \"price\": 21\n}" },
+        "url": "{{baseUrl}}/lessons/{{lessonId}}"
+      }
+    },
+    {
+      "name": "PUT sync booked course places",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}" },
+        "url": "{{baseUrl}}/lessons/{{lessonId}}"
+      }
+    },
+    {
+      "name": "GET purchased spaces for a lesson",
+      "request": { "method": "GET", "url": "{{baseUrl}}/enrolment/{{lessonId}}" }
+    },
+    {
+      "name": "GET missing image JSON 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.svg" }
+    }
+  ]
+}

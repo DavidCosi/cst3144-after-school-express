@@ -1,0 +1,19 @@
+{
+  "name": "cst3144-after-school-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API for the CST3144 after-school activities coursework",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}

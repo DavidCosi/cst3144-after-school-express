@@ -3,7 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const { MongoClient, ObjectId } = require('mongodb');
-const { classDetailsByTopic, londonLocationsByTopic } = require('./class-config');
+const { classDetailsByTopic } = require('./class-config');
 
 // load local settings and create the express app
 const app = express();
@@ -37,7 +37,7 @@ function decorateLesson(lesson) {
   return {
     ...details,
     ...lesson,
-    location: londonLocationsByTopic[lesson.topic] || lesson.location,
+    location: lesson.location || details.location || 'London',
     price: lesson.price ?? details.price,
     space: Math.max(0, Math.min(5, Number.isInteger(lesson.space) ? lesson.space : 5)),
     capacity: 5

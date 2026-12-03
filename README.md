@@ -1,30 +1,50 @@
-# Express API
+# CST3144 After-School Express API
 
-This folder is the Express and MongoDB Atlas half of the CST3144 coursework. It uses the native `mongodb` driver and keeps route logic in `server.js`.
+Express and MongoDB Atlas backend for the coursework.
+
+## Live links
+
+- Express repository: https://github.com/DavidCosi/cst3144-after-school-express
+- Render API: https://m00979561-after-school.onrender.com
+- Live lessons route: https://m00979561-after-school.onrender.com/lessons
+- Vue Pages app: https://davidcosi.github.io/cst3144-after-school-vue/
 
 ## Run locally
 
 1. Install Node.js 18 or later.
-2. In this folder, run `npm install`.
-3. Add your Atlas connection string to `MONGODB_URI` in the local `.env` file. `DB_NAME` defaults to `after_school`.
-4. Run `npm run seed` once only when the `lesson` collection is empty, then run `npm start`.
-5. The API listens on port 3000 unless `PORT` is set.
+2. Run `npm install` inside this folder.
+3. Add `MONGODB_URI` and `DB_NAME=after_school` to the local `.env` file.
+4. Run `npm run seed` once only if the `lesson` collection is empty.
+5. Run `npm start`.
 
-The `.env` file is ignored by Git; do not share or commit your Atlas connection string.
+Do not commit `.env`, MongoDB credentials or `node_modules`.
 
-The seed script refuses to add records when the `lesson` collection is already populated. It does not delete coursework data.
+## API routes
 
-## Routes
+- `GET /` returns a short API instruction.
+- `GET /lessons` returns all lessons.
+- `GET /search?q=text` searches topic, location, price and available places.
+- `POST /orders` validates the name, phone and lessons, then saves the order with `insertOne`.
+- `PUT /lessons/:id` updates lesson fields or available places with `updateOne` and `$set`.
+- `DELETE /lessons/:id` removes one lesson with `deleteOne`.
+- `GET /enrolment/:lessonid` totals purchased spaces for one lesson.
+- `GET /images/classroom.svg` serves the lesson image.
+- A missing image returns JSON with status 404.
 
-- `GET /lessons` returns course details and confirmed remaining places.
-- `GET /search?q=art` searches topic, location, price and spaces.
-- `POST /orders` accepts lesson IDs and quantities and saves the order and stock changes in one transaction.
-- `PUT /lessons/:id` updates any lesson fields. Space updates also synchronize `courseStock`; provide `expectedSpace` to make a space update conditional. An `orderId` synchronizes stock after a confirmed booking.
-- `GET /enrolment/:lessonid` totals spaces purchased across saved orders.
-- `GET /images/classroom.svg` serves the sample lesson image; a missing image returns JSON with status 404.
+## MongoDB
 
-The sample course timetable, prices and descriptions are in `class-config.js`. Each course meets weekly for eight weeks, starts after 2 p.m. and has a distinct weekday/time combination. Existing lessons use matching course details without reseeding. The initial balance comes from each existing lesson's `space`, limited to five.
+The API uses the native `mongodb` Node.js driver. It uses:
 
-There is no booking calendar. Five courses start in January 2027 and five in February 2027. New confirmed course stock lives in `courseStock`; existing `classSession` and legacy orders remain untouched and cannot be mapped automatically to course enrolments. Cart items do not reserve places. Checkout transactions require Atlas or another MongoDB replica set. The unauthenticated update route is for the coursework demo, not public production use.
+- `lesson` collection for course records and available places.
+- `order` collection for customer name, phone, lesson IDs and purchased places.
 
-Requests with example bodies are in `postman/CST3144-After-School.postman_collection.json`.
+The logger prints the request method, URL, status code and response time. CORS allows frontend requests, and static middleware serves the `images` folder.
+
+## Render environment
+
+Set these variables in Render:
+
+- `MONGODB_URI` = the MongoDB Atlas connection string
+- `DB_NAME` = `after_school`
+
+Render supplies `PORT`; do not add it manually unless needed for a custom setup.

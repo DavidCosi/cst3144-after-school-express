@@ -1,3 +1,5 @@
+// course details used by the api
+// course descriptions, schedules, London branches and prices
 const courseData = [
   ['Coding', 'Create programs and solve creative coding challenges.', 'Monday', 1, '15:00', '16:00', '2027-01-04', 'coding', 450],
   ['Robotics', 'Build and test robots while exploring code and engineering.', 'Tuesday', 2, '15:00', '16:00', '2027-01-05', 'robotics', 500],
@@ -11,13 +13,31 @@ const courseData = [
   ['Chess', 'Learn tactics, plan ahead and enjoy friendly games.', 'Friday', 5, '16:15', '17:15', '2027-02-05', 'chess', 300]
 ];
 
-const classDetailsByTopic = Object.fromEntries(courseData.map(([topic, description, day, weekday, startTime, endTime, startDate, bannerTone, price]) => [topic, {
-  description,
-  schedule: [{ day, weekday, startTime, endTime }],
-  startDate,
-  durationWeeks: 8,
-  price,
-  bannerTone
-}]));
+const londonLocationsByTopic = {
+  Coding: 'Central London — One Canada Square, Room 301',
+  Robotics: 'East London — Here East, Room 204',
+  Art: 'West London — Television Centre, Room 112',
+  Drama: 'Central London — Royal Festival Hall, Room 105',
+  Music: 'East London — Queen Elizabeth Olympic Park, Room 203',
+  Dance: 'West London — Hammersmith Town Hall, Room 118',
+  Science: 'Central London — The Shard, Room 302',
+  Maths: 'East London — Canary Wharf, Room 221',
+  French: 'West London — Olympia London, Room 306',
+  Chess: 'Central London — Paternoster Square, Room 108'
+};
 
-module.exports = { classDetailsByTopic };
+const classDetailsByTopic = {};
+for (const course of courseData) {
+  const [topic, description, day, weekday, startTime, endTime, startDate, bannerTone, price] = course;
+  classDetailsByTopic[topic] = {
+    description,
+    schedule: [{ day, weekday, startTime, endTime }],
+    startDate,
+    durationWeeks: 8,
+    price,
+    bannerTone,
+    location: londonLocationsByTopic[topic]
+  };
+}
+
+module.exports = { classDetailsByTopic, londonLocationsByTopic };

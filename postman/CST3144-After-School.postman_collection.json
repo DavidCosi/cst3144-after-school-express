@@ -1,60 +1,56 @@
 {
   "info": {
-    "name": "CST3144 After-School API",
-    "description": "Requests for the lesson, order, update, search, and enrolment routes.",
+    "name": "CST3144 After-School API — coursework demo",
+    "description": "Import this collection into Postman. baseUrl points to your Render API. Run GET lessons, select a suitable TEST lesson and set lessonId to its _id; set newSpace to a number for the PUT. POST creates a real order and PUT changes a real lesson: use a test database/record and avoid exposing personal data. Test and TestPhone are fictional demo values, not real customer details. No credentials are included.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "lessonId", "value": "PASTE_A_LESSON_OBJECT_ID_HERE" },
-    { "key": "orderId", "value": "PASTE_THE_RETURNED_ORDER_ID_HERE" }
+    { "key": "baseUrl", "value": "https://m00979561-after-school.onrender.com", "type": "string" },
+    { "key": "lessonId", "value": "", "type": "string" },
+    { "key": "newSpace", "value": "", "type": "string" },
+    { "key": "testName", "value": "Test", "type": "string" },
+    { "key": "testPhone", "value": "00000000000", "type": "string" }
   ],
   "item": [
     {
       "name": "GET all lessons",
-      "request": { "method": "GET", "url": "{{baseUrl}}/lessons" }
+      "request": { "method": "GET", "url": "{{baseUrl}}/lessons", "description": "Returns the lesson list. Copy a safe test lesson's _id into the collection variable lessonId." }
     },
     {
-      "name": "GET search lessons",
-      "request": { "method": "GET", "url": "{{baseUrl}}/search?q=Learning%20Lab" }
-    },
-    {
-      "name": "POST order",
+      "name": "POST test order — modifies database",
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Ava\",\n  \"phone\": \"00000000000\",\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"spaces\": 1\n    }\n  ]\n}"
-        },
-        "url": "{{baseUrl}}/orders"
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{testName}}\",\n  \"phone\": \"{{testPhone}}\",\n  \"lessons\": [\n    { \"lessonId\": \"{{lessonId}}\", \"spaces\": 1 }\n  ]\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/orders",
+        "description": "Creates an order. Set lessonId first. Use fictional details and a test database; this POST alone does not reduce lesson space."
       }
     },
     {
-      "name": "PUT update lesson details",
+      "name": "PUT lesson availability — modifies database",
       "request": {
         "method": "PUT",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"location\": \"Room 2\",\n  \"price\": 21\n}" },
-        "url": "{{baseUrl}}/lessons/{{lessonId}}"
+        "body": { "mode": "raw", "raw": "{\n  \"space\": {{newSpace}}\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/lessons/{{lessonId}}",
+        "description": "Sets space to the number in newSpace. Record the original value first, and use only a test lesson; this permanently changes the database."
       }
     },
     {
-      "name": "PUT sync booked course places",
-      "request": {
-        "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}" },
-        "url": "{{baseUrl}}/lessons/{{lessonId}}"
-      }
+      "name": "GET search lessons",
+      "request": { "method": "GET", "url": "{{baseUrl}}/search?q=maths", "description": "Searches lesson attributes on the server." }
     },
     {
-      "name": "GET purchased spaces for a lesson",
-      "request": { "method": "GET", "url": "{{baseUrl}}/enrolment/{{lessonId}}" }
+      "name": "GET enrolment for a lesson",
+      "request": { "method": "GET", "url": "{{baseUrl}}/enrolment/{{lessonId}}", "description": "Returns purchased places for the chosen lesson." }
     },
     {
-      "name": "GET missing image JSON 404",
-      "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.svg" }
+      "name": "GET existing lesson image",
+      "request": { "method": "GET", "url": "{{baseUrl}}/images/classroom.svg", "description": "Demonstrates Express static image middleware." }
+    },
+    {
+      "name": "GET missing image — expect 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.svg", "description": "Demonstrates the missing-image error middleware." }
     }
   ]
 }

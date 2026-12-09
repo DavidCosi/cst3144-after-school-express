@@ -73,7 +73,7 @@ app.get('/search', async (request, response) => {
   }
 });
 
-// save a booking with insertOne
+// Save the order and all its place changes together.
 app.post('/orders', async (request, response, next) => {
   const { name, phone, lessons: requested } = request.body || {};
 
@@ -83,38 +83,86 @@ app.post('/orders', async (request, response, next) => {
     return response.status(400).send({ msg: 'Enter a letters-only name, digits-only phone and at least one lesson.' });
   }
 
-  try {
-    for (const item of requested) {
-      if (!item || !ObjectId.isValid(item.lessonId) || !Number.isInteger(item.spaces) || item.spaces <= 0) {
-        return response.status(400).send({ msg: 'Each lesson needs a valid id and positive place count.' });
-      }
+  const placesByLesson = new Map();
+  for (const item of requested) {
+    if (!item || typeof item.lessonId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.lessonId) ||
+        !Number.isSafeInteger(item.spaces) || item.spaces <= 0) {
+      return response.status(400).send({ msg: 'Each lesson needs a valid id and positive place count.' });
     }
-
-    const result = await orders.insertOne({
-      name,
-      phone,
-      lessons: requested,
-      createdAt: new Date()
+    const lessonId = item.lessonId.toLowerCase();
+    const total = (placesByLesson.get(lessonId) || 0) + item.spaces;
+    if (!Number.isSafeInteger(total) || total > 5) {
+      return response.status(409).send({ msg: 'Not enough places available for this booking.' });
+    }
+    placesByLesson.set(lessonId, total);
+  }
+  const bookedLessons = Array.from(placesByLesson, ([lessonId, spaces]) => ({ lessonId, spaces }));
+  const session = client.startSession();
+  try {
+    let orderId;
+    await session.withTransaction(async () => {
+      for (const item of bookedLessons) {
+        const result = await lessons.updateOne(
+          { _id: new ObjectId(item.lessonId), space: { $gte: item.spaces, $lte: 5 } },
+          { $inc: { space: -item.spaces } },
+          { session }
+        );
+        if (result.modifiedCount !== 1) {
+          const error = new Error('A lesson is missing or no longer has enough places.');
+          error.status = 409;
+          throw error;
+        }
+      }
+      const result = await orders.insertOne({ name, phone, lessons: bookedLessons, createdAt: new Date() }, { session });
+      orderId = result.insertedId;
     });
-
-    response.status(201).send({ msg: 'success', orderId: result.insertedId });
+    response.status(201).send({ msg: 'success', orderId });
   } catch (error) {
     next(error);
+  } finally {
+    await session.endSession();
   }
 });
 
-// update lesson details or places
+// update lesson details, or confirm a booking has already updated its places
 app.put('/lessons/:id', async (request, response, next) => {
   try {
     if (!ObjectId.isValid(request.params.id)) {
       return response.status(400).send({ msg: 'Invalid ObjectId' });
     }
 
+    const body = request.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length === 0) {
+      return response.status(400).send({ msg: 'Provide lesson details or an orderId.' });
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'orderId')) {
+      if (Object.keys(body).length !== 1 || typeof body.orderId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(body.orderId)) {
+        return response.status(400).send({ msg: 'Provide a valid orderId on its own.' });
+      }
+      const lessonId = request.params.id.toLowerCase();
+      const order = await orders.findOne({ _id: new ObjectId(body.orderId), 'lessons.lessonId': lessonId });
+      if (!order) return response.status(404).send({ msg: 'Order does not contain this lesson.' });
+      const lesson = await lessons.findOne({ _id: new ObjectId(lessonId) });
+      if (!lesson) return response.status(404).send({ msg: 'Lesson not found.' });
+      return response.send({ msg: 'success' });
+    }
+    if (Object.keys(body).some((key) => key === '_id' || key.startsWith('$') || key.includes('.'))) {
+      return response.status(400).send({ msg: 'Invalid lesson field.' });
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'space')) {
+      if (!Number.isInteger(body.space) || body.space < 0 || body.space > 5) {
+        return response.status(400).send({ msg: 'Spaces must be a whole number from 0 to 5.' });
+      }
+      // An older browser checkout sends a stale absolute count after POST.
+      // Block that write so it cannot overwrite another customer's booking.
+      if (request.get('Origin')) {
+        return response.status(409).send({ msg: 'Browser bookings must sync using orderId.' });
+      }
+    }
     const result = await lessons.updateOne(
       { _id: new ObjectId(request.params.id) },
-      { $set: request.body }
+      { $set: body }
     );
-
     response.send(result.matchedCount === 1 ? { msg: 'success' } : { msg: 'error' });
   } catch (error) {
     next(error);
@@ -144,6 +192,11 @@ app.get('/enrolment/:lessonid', async (request, response) => {
   } catch (error) {
     response.status(500).json({ error: 'Could not load enrolment.' });
   }
+});
+
+// Read-only deployment marker; it does not touch booking data.
+app.get('/booking-status', (request, response) => {
+  response.json({ bookingUpdate: 'atomic-v1' });
 });
 
 // taught root route
